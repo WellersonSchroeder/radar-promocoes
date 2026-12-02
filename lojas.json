@@ -1,0 +1,22 @@
+[
+  {"nome": "Lacoste", "cat": "Roupa", "site": "https://www.lacoste.com/pt/", "promo": ""},
+  {"nome": "Nike", "cat": "Desporto", "site": "https://www.nike.com/pt/", "promo": ""},
+  {"nome": "Adidas", "cat": "Desporto", "site": "https://www.adidas.pt/", "promo": ""},
+  {"nome": "Puma", "cat": "Desporto", "site": "https://eu.puma.com/pt/pt/home", "promo": ""},
+  {"nome": "New Balance", "cat": "Calçado", "site": "https://www.newbalance.pt/", "promo": ""},
+  {"nome": "Zara", "cat": "Roupa", "site": "https://www.zara.com/pt/", "promo": ""},
+  {"nome": "Massimo Dutti", "cat": "Roupa", "site": "https://www.massimodutti.com/pt/", "promo": ""},
+  {"nome": "Pull&Bear", "cat": "Roupa", "site": "https://www.pullandbear.com/pt/", "promo": ""},
+  {"nome": "H&M", "cat": "Roupa", "site": "https://www2.hm.com/pt_pt/index.html", "promo": ""},
+  {"nome": "Mango", "cat": "Roupa", "site": "https://shop.mango.com/pt", "promo": ""},
+  {"nome": "Tommy Hilfiger", "cat": "Roupa", "site": "https://pt.tommy.com/", "promo": ""},
+  {"nome": "Levi's", "cat": "Roupa", "site": "https://www.levi.com/PT/pt_PT/", "promo": ""},
+  {"nome": "Timberland", "cat": "Calçado", "site": "https://www.timberland.pt/", "promo": ""},
+  {"nome": "Decathlon", "cat": "Desporto", "site": "https://www.decathlon.pt/", "promo": ""},
+  {"nome": "Worten", "cat": "Tecnologia", "site": "https://www.worten.pt/", "promo": ""},
+  {"nome": "Fnac", "cat": "Tecnologia", "site": "https://www.fnac.pt/", "promo": ""},
+  {"nome": "El Corte Inglés", "cat": "Luxo", "site": "https://www.elcorteingles.pt/", "promo": ""},
+  {"nome": "IKEA", "cat": "Casa", "site": "https://www.ikea.com/pt/pt/", "promo": ""},
+  {"nome": "Sephora", "cat": "Beleza", "site": "https://www.sephora.pt/", "promo": ""},
+  {"nome": "Primor", "cat": "Beleza", "site": "https://www.primor.eu/pt_pt/", "promo": ""}
+]

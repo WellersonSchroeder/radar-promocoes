@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radar de Promoções</title>
+<style>
+  :root{--bg:#0f1115;--card:#181b22;--card2:#1f232c;--line:#2a2f3a;--txt:#eef1f6;--mut:#8b93a3;--acc:#ff5a36;--ok:#22c55e;--warn:#f5b301;--err:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:40px}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.96);backdrop-filter:blur(8px);padding:14px 14px 8px;border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  h1{font-size:21px;font-weight:800;letter-spacing:-.5px}
+  h1 span{color:var(--acc)}
+  .upd{font-size:11px;color:var(--mut)}
+  .stats{display:flex;gap:8px;margin:10px 0}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+  .stat b{display:block;font-size:19px}
+  .stat small{color:var(--mut);font-size:11px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:3px;margin-bottom:8px}
+  .tabs button{background:none;border:none;color:var(--mut);padding:9px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+  .tabs button.on{background:var(--card2);color:var(--txt)}
+  .search{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 13px;font-size:15px;outline:none}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  .filtroLoja{display:none;margin-top:8px;background:rgba(255,90,54,.12);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;font-size:13px;justify-content:space-between;align-items:center}
+  .filtroLoja.show{display:flex}
+  .filtroLoja button{background:none;border:none;color:var(--acc);font-weight:700;cursor:pointer}
+  main{padding:12px 14px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+  .p{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative}
+  .p .img{aspect-ratio:1;background:#fff;display:grid;place-items:center;overflow:hidden}
+  .p img{width:100%;height:100%;object-fit:contain}
+  .p .noimg{color:#999;font-size:12px}
+  .p .off{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:3px 7px;border-radius:8px}
+  .p .novo{position:absolute;top:8px;right:8px;background:var(--ok);color:#04130a;font-weight:800;font-size:10px;padding:3px 6px;border-radius:6px}
+  .p .b{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .p .loja{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .p .nome{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+  .p .pr{display:flex;gap:6px;align-items:baseline;margin-top:4px}
+  .p .agora{font-weight:800;font-size:16px}
+  .p .antes{color:var(--mut);text-decoration:line-through;font-size:12px}
+  .lojas{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:640px){.lojas{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
+  .l{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .logo{width:44px;height:44px;border-radius:11px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+  .l .i{flex:1;min-width:0}
+  .l h3{font-size:15px}
+  .l p{color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .l .r{text-align:right;flex:none}
+  .pct{font-size:20px;font-weight:800;color:var(--acc)}
+  .tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600}
+  .tag.sim{background:rgba(34,197,94,.15);color:var(--ok)}
+  .tag.nao{background:rgba(75,82,99,.3);color:var(--mut)}
+  .tag.err{background:rgba(255,107,107,.15);color:var(--err)}
+  .msg{text-align:center;color:var(--mut);padding:40px 16px;line-height:1.6}
+  .msg b{color:var(--txt)}
+  .more{display:block;margin:16px auto 0;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:11px 20px;border-radius:12px;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Radar de <span>Promoções</span></h1><span class="upd" id="upd"></span></div>
+  <div class="stats">
+    <div class="stat"><b id="sProd">0</b><small>produtos</small></div>
+    <div class="stat"><b id="sLojas">0</b><small>lojas em promo</small></div>
+    <div class="stat"><b id="sMax">0%</b><small>maior desconto</small></div>
+  </div>
+  <div class="tabs"><button id="tP" class="on" onclick="aba('p')">Produtos</button><button id="tL" onclick="aba('l')">Lojas</button></div>
+  <input class="search" id="q" placeholder="Procurar produto ou marca...">
+  <div class="chips" id="cPct"></div>
+  <div class="chips" id="cCat"></div>
+  <div class="filtroLoja" id="fl"><span id="flTxt"></span><button onclick="loja=null;render()">✕ Limpar</button></div>
+</header>
+<main id="main"><div class="msg">A carregar...</div></main>
+
+<script>
+let DATA=null, view="p", minPct=0, cat="Todas", loja=null, ordem="pct", limite=60;
+const PCTS=[[0,"Todos"],[20,"20%+"],[30,"30%+"],[40,"40%+"],[50,"50%+"],[70,"70%+"]];
+const KEY="radarVistos_v1";
+let vistos=new Set();
+try{vistos=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=v=>v.toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+const cor=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h},70%,65%)`};
+
+function tempo(iso){
+  const m=Math.round((Date.now()-new Date(iso))/60000);
+  if(m<60) return `há ${m} min`;
+  const h=Math.round(m/60); if(h<48) return `há ${h} h`;
+  return `há ${Math.round(h/24)} dias`;
+}
+
+async function carregar(){
+  try{
+    const r=await fetch("data.json?"+Date.now()); if(!r.ok) throw 0;
+    DATA=await r.json();
+  }catch(e){
+    document.getElementById("main").innerHTML=`<div class="msg"><b>Ainda não há dados.</b><br>O ficheiro data.json é criado pelo verificador automático (GitHub Actions).<br>Veja o LEIA-ME para ativar.</div>`;
+    return;
+  }
+  DATA.produtos=[];
+  DATA.lojas.forEach(l=>l.produtos.forEach(p=>DATA.produtos.push({...p,loja:l.nome,cat:l.cat,novo:vistos.size>0&&!vistos.has(p.link)})));
+  document.getElementById("upd").textContent="Atualizado "+tempo(DATA.atualizado);
+  render();
+  // guarda os vistos para marcar "Novo" na próxima atualização
+  try{localStorage.setItem(KEY,JSON.stringify(DATA.produtos.map(p=>p.link)))}catch(e){}
+}
+
+function aba(v){view=v;limite=60;document.getElementById("tP").classList.toggle("on",v==="p");document.getElementById("tL").classList.toggle("on",v==="l");render()}
+
+function chips(){
+  document.getElementById("cPct").innerHTML=PCTS.map(([v,t])=>`<div class="chip ${minPct===v?'on':''}" onclick="minPct=${v};limite=60;render()">${t}</div>`).join("")
+   +`<div class="chip" onclick="ordem=ordem==='pct'?'preco':'pct';render()">↕ ${ordem==='pct'?'Maior desconto':'Menor preço'}</div>`;
+  const cats=["Todas",...new Set(DATA.lojas.map(l=>l.cat))];
+  document.getElementById("cCat").innerHTML=cats.map(c=>`<div class="chip ${cat===c?'on':''}" onclick="cat='${esc(c)}';limite=60;render()">${esc(c)}</div>`).join("");
+  const fl=document.getElementById("fl");
+  fl.classList.toggle("show",!!loja);
+  document.getElementById("flTxt").textContent=loja?"Loja: "+loja:"";
+}
+
+function render(){
+  if(!DATA) return;
+  chips();
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const prods=DATA.produtos.filter(p=>p.pct>=minPct&&(cat==="Todas"||p.cat===cat)&&(!loja||p.loja===loja)
+    &&(!q||p.nome.toLowerCase().includes(q)||p.loja.toLowerCase().includes(q)));
+  const lojasPromo=DATA.lojas.filter(l=>l.produtos.length);
+  document.getElementById("sProd").textContent=prods.length;
+  document.getElementById("sLojas").textContent=lojasPromo.length;
+  document.getElementById("sMax").textContent=(DATA.produtos.length?Math.max(...DATA.produtos.map(p=>p.pct)):0)+"%";
+  const main=document.getElementById("main");
+
+  if(view==="p"){
+    prods.sort(ordem==="pct"?(a,b)=>b.pct-a.pct:(a,b)=>a.agora-b.agora);
+    if(!prods.length){main.innerHTML=`<div class="msg">Nenhum produto com estes filtros.</div>`;return}
+    main.innerHTML=`<div class="grid">${prods.slice(0,limite).map(p=>`
+      <a class="p" href="${esc(p.link)}" target="_blank" rel="noopener">
+        <div class="img">${p.imagem?`<img loading="lazy" src="${esc(p.imagem)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'sem imagem'}))">`:'<span class="noimg">sem imagem</span>'}</div>
+        <span class="off">-${p.pct}%</span>${p.novo?'<span class="novo">NOVO</span>':''}
+        <div class="b"><span class="loja">${esc(p.loja)}</span><span class="nome">${esc(p.nome)||'Produto'}</span>
+        <div class="pr"><span class="agora">${eur(p.agora)}</span><span class="antes">${eur(p.antes)}</span></div></div>
+      </a>`).join("")}</div>${prods.length>limite?`<button class="more" onclick="limite+=60;render()">Ver mais (${prods.length-limite})</button>`:''}`;
+  }else{
+    const ls=DATA.lojas.filter(l=>(cat==="Todas"||l.cat===cat)&&(!q||l.nome.toLowerCase().includes(q)))
+      .map(l=>{const ps=l.produtos.filter(p=>p.pct>=minPct);return{...l,n:ps.length,max:ps.length?Math.max(...ps.map(p=>p.pct)):0,med:ps.length?Math.round(ps.reduce((s,p)=>s+p.pct,0)/ps.length):0}})
+      .sort((a,b)=>b.max-a.max||a.nome.localeCompare(b.nome));
+    main.innerHTML=`<div class="lojas">${ls.map(l=>{
+      let r,sub;
+      if(l.status!=="ok"){r=`<span class="tag err">${l.status==="sem_link"?"Sem link":"Erro"}</span>`;sub=esc(l.erro)}
+      else if(l.n){r=`<div class="pct">até -${l.max}%</div><span class="tag sim">${l.n} produtos</span>`;sub=`Desconto médio ${l.med}%`}
+      else{r=`<span class="tag nao">Sem promoção</span>`;sub=minPct?`Nada com ${minPct}%+`:"Nenhum preço riscado encontrado"}
+      return `<div class="l" onclick="${l.n?`loja='${esc(l.nome).replace(/'/g,"\\'")}';aba('p')`:(l.url||l.site)?`window.open('${esc(l.url||l.site)}','_blank')`:''}">
+        <div class="logo" style="color:${cor(l.nome)}">${esc(l.nome[0])}</div>
+        <div class="i"><h3>${esc(l.nome)}</h3><p>${sub}</p></div><div class="r">${r}</div></div>`}).join("")}</div>`;
+  }
+}
+document.getElementById("q").addEventListener("input",()=>{limite=60;render()});
+carregar();
+</script>
+</body>
+</html>
